@@ -14,7 +14,7 @@ Welcome to the go-container wiki!
 
 - **unshare**
 
-Namespace(名前空間)という概念があり、他のコンテナのプロセスがみれないようにする。
+Namespace(名前空間)という概念があり、ホストOSや他のコンテナを見れないようにするコマンド。
 
 新しくPID(プロセスID)やホスト名を作ったりできる。
 
