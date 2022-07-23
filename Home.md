@@ -56,3 +56,6 @@ secure computing modeの略で、mkdirなどのシステムコール(コマン�
 ### AppArmor
 
 Linux Security Module (LSM)の一つの機能でアプリケーションごとにファイルアクセスやシステムコールの制限ができる。
+
+## なぜDockerが開発の主流になっているのか？
+
