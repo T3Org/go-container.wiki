@@ -1,4 +1,4 @@
-ここに何をしているかを書く。
+ここに何をしているかのコメントを書く。
 
 - writeAllContainerState
 
