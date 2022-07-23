@@ -40,11 +40,15 @@ CPUやメモリ、ディスクなどのリソースを制限する機能。決�
 
 ```
 
-### Capability
+### **Capability**
 
 ファイルやプロセスの権限を設定できる仕組み。例えば、1024以下のポート番号をListenする場合は、特権が必要になるが、setcapでCapabilityを付与することで起動できるようになったりする。
 
-### seccomp
+### **seccomp**
 
 secure computing modeの略で、mkdirなどのシステムコール(コマンド)を制限できる機能。
 もし Capability を破られて特権が必要なシステムコールが呼び出されても seccomp で防ぐことができる。
+
+### AppArmor
+
+Linux Security Module (LSM)の一つの機能でアプリケーションごとにファイルアクセスやシステムコールの制限ができる。
