@@ -8,7 +8,7 @@ Welcome to the go-container wiki!
 
 ## コンテナを構成する技術達
 
-### **chroot(pivot_root)**
+### **pivot_root(chroot)**
 
 例えば、あるユーザーのホームディレクトリに作成した「/home/name/container_dir」といったディレクトリにchrootすると、**プログラムはそこを起点としてファイルの作成や読み込みといった動作を行うようになる**。
 
