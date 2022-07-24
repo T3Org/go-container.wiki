@@ -69,3 +69,9 @@ Linux Security Module (LSM)の一つの機能でアプリケーションごと�
 ```
 sudo mount -t cgroup2 cgroup2 /sys/fs/cgroup/
 ```
+
+To boot the host with cgroup v2, add the following string to the GRUB_CMDLINE_LINUX line in /etc/default/grub and then run sudo update-grub.
+
+```
+systemd.unified_cgroup_hierarchy=1
+```
