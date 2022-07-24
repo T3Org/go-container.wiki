@@ -45,4 +45,20 @@
 
 - stopContainer
 
-- forceStopContainer
+forceStopContainerも同じコード
+
+コンテナIDからプロセスIDを取得し、プロセスをkillする。
+
+```
+# コンテナ停止
+proc stopContainer*(containersDir: string, containerId: ContainerId) =
+  # コンテナIDからプロセスIDを取得する
+  let pid = getContainerPid(containersDir, containerId)
+
+  # プロセスを終了しない場合、エラー
+  if kill(pid, SIGTERM) != 0:
+    raiseOSError(osLastError())
+  else:
+    # 停止を表示する
+    echo fmt "Stoped container: {containerId}"
+```
