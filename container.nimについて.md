@@ -41,6 +41,18 @@
 
 - writeContainerLog
 
+```
+proc writeContainerLog*(containersDir: string, containerId: ContainerId) =
+  # コンテナIDからコンテナが存在するか確認する
+  if isExistContainer(containersDir, containerId):
+    let
+      containerDir = containersDir / $containerId
+      # ログファイルのパスを取得する
+      logFilePath = containerDir / "logfile"
+    # ログファイルの中身を表示する
+    echo readFile(logFilePath)
+```
+
 - getContainerPid
 
 ```
