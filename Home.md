@@ -64,3 +64,8 @@ Linux Security Module (LSM)の一つの機能でアプリケーションごと�
 2. コンテナの設定をコードで書けるので同じ環境を共有できる。
 
 
+## cgroup2を有効化
+
+```
+sudo mount -t cgroup2 cgroup2 /sys/fs/cgroup/
+```
