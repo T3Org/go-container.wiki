@@ -43,6 +43,18 @@
 
 - getContainerPid
 
+```
+proc getContainerPid(containersDir: string, containerId: ContainerId): Pid =
+  let
+    # コンテナIDのフォルダのパスを取得する
+    path = containersDir / $containerId / "pid"
+    # ファイルの中身を読み取る
+    pidStr = readFile(path)
+
+  # 数値に変換する
+  result = Pid(pidStr.parseInt)
+```
+
 - stopContainer
 
 forceStopContainerも同じコード
