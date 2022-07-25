@@ -39,6 +39,40 @@
 
 - startContainer
 
+```
+proc startContainer*(settings: RuntimeSettings,
+                     portPair: Option[PublishPortPair],
+                     containersDir:string,
+                     containerId: ContainerId) =
+
+  # config.jsonから設定を読み込む
+  var config = getContainerConfig(containersDir, containerId)
+
+  # ローカルからイメージを取得する
+  let imageId = settings.getImageIdFromLocal(config.repo, config.tag)
+  # イメージIDが0の場合、config.jsonから取得する
+  if imageId.len > 0:
+    config.imageId = imageId
+  else:
+    echo "Error: Not found image in local"
+    quit()
+
+  # jsonにコンテナIDが存在する場合、chdirする
+  if dirExists(containersDir / $config.containerId):
+    chdir(containersDir / $config.containerId)
+  else:
+    echo fmt "Error: No such container: {config.containerId}"
+    quit()
+
+  # ルートユーザの場合、
+  if isRootUser():
+    # Normal mode
+    execContainer(settings, config, portPair, containersDir)
+  else:
+    # TODO: Add Rootless mode
+    echo "Error: You need to be root to run nicoru."
+```
+
 - writeContainerLog
 
 ```
