@@ -8,9 +8,16 @@ Linuxカーネルのユーザ名前空間で通常ユーザが新しいユーザ
 
 ## cgroupsの設定について
 
-cgroup v1では、PAMで設定する。
+cgroupsとは、Linux control groupの略で、様々な種類のリソースの種類を制限できる技術のこと。
+ただし、カーネルのcgroupsインターフェイスは通常「/sys」(root所有ディレクトリ)にある疑似ファイルシステムを介して提供されるため、非rootユーザーはcgroupsにアクセスできない。
 
-cgroup v2では、デフォルトで設定できるようになっている。
+2つのアプローチがある。
+
+cgroups V2
+cgroupsの新しいカーネル実装で、非rootユーザーへのアクセス許可の委任をサポートします。ただしcgroups V2ではV1用に実装されたコントローラ(devices、net_cls、net_prioなど)の一部しかサポートしていないのが難点です。
+
+PAMモジュール
+LXCによるもう1つの解決策がpam_cgfs.soのインストールです。pam_cgfs.soは、非rootユーザーがcgroupsを認証・管理できるようにするPluggable Authentication Module([PAMモジュール](https://en.wikipedia.org/wiki/Pluggable_authentication_module))です。
 
 ## ルートレスコンテナーに関する特別な考慮事項
 
@@ -37,3 +44,7 @@ sudo podman run -d -p 80:80 httpd
 ```
 # echo 80 > /proc/sys/net/ipv4/ip_unprivileged_port_start
 ```
+
+## 参考記事
+
+https://unit42.paloaltonetworks.jp/rootless-containers-the-next-trend-in-container-security/
