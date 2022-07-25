@@ -76,6 +76,30 @@ proc createNamespaces(networkMode: NetworkMode) =
 
 - runContainer
 
+```
+proc runContainer*(settings: RuntimeSettings,
+                   cgroupSettings: CgroupsSettgings,
+                   repo, tag, containersDir: string,
+                   portPair: Option[PublishPortPair],
+                   command: seq[string]) =
+
+  # config.jsonから設定を取得
+  var config = settings.createContainer(
+    repo,
+    tag,
+    containersDir,
+    cgroupSettings,
+    command)
+
+  # ルートユーザの場合、
+  if isRootUser():
+    # コンテナ実行
+    execContainer(settings, config, portPair, containersDir)
+  else:
+    # TODO: Add Root-less mode
+    echo "Error: You need to be root to run nicoru."
+```
+
 - startContainer
 
 ```
