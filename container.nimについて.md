@@ -10,6 +10,26 @@
 
 - createNamespaces
 
+```
+# 名前空間を作成
+proc createNamespaces(networkMode: NetworkMode) =
+  # UTS(ホスト名と NIS ドメイン名), IPC(プロセス間通信), PID(プロセスID), NS(マウントポイント)を作成
+  var flags = CLONE_NEWUTS or CLONE_NEWIPC or CLONE_NEWPID or CLONE_NEWNS
+
+  # ネットワークモードで
+  case networkMode:
+    # noneとブリッジのとき、
+    of NetworkMode.none, NetworkMode.bridge:
+      # NET(ネットワークデバイス、スタック、ポートなど)を作成
+      flags = flags or CLONE_NEWNET
+    else:
+      # なし
+      discard
+  
+  # unshareで名前空間を作成
+  unshare(flags)
+```
+
 - execContainer(yep, 213行)
 
 ```
