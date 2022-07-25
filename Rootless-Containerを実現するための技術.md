@@ -19,6 +19,23 @@ cgroupsの新しいカーネル実装で、非rootユーザーへのアクセス
 PAMモジュール
 LXCによるもう1つの解決策がpam_cgfs.soのインストールです。pam_cgfs.soは、非rootユーザーがcgroupsを認証・管理できるようにするPluggable Authentication Module([PAMモジュール](https://en.wikipedia.org/wiki/Pluggable_authentication_module))です。
 
+## cgroup2を有効化
+
+```
+sudo mount -t cgroup2 cgroup2 /sys/fs/cgroup/
+```
+
+To boot the host with cgroup v2, add the following string to the GRUB_CMDLINE_LINUX line in /etc/default/grub and then run sudo update-grub.
+
+```
+systemd.unified_cgroup_hierarchy=1
+```
+
+## cgroup2でrootlessに設定変更する方法
+
+https://github.com/lxc/lxc/issues/3206#issuecomment-562849663
+
+
 ## ルートレスコンテナーに関する特別な考慮事項
 
 [Products & Services](https://access.redhat.com/products/) > [Product Documentation](https://access.redhat.com/documentation)[Red Hat Enterprise Linux](https://access.redhat.com/documentation/ja-jp/red_hat_enterprise_linux) > [8](https://access.redhat.com/documentation/ja-jp/red_hat_enterprise_linux/8) > [コンテナーの構築、実行、および管理](https://access.redhat.com/documentation/ja-jp/red_hat_enterprise_linux/8/html/building_running_and_managing_containers) > 1.8. ルートレスコンテナーに関する特別な考慮事項
