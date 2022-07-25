@@ -8,6 +8,25 @@
 
 - setEnv
 
+```
+# 環境変数を設定する
+proc setEnv(envs: seq[string]) =
+  # envを読み取る
+  for env in envs:
+    let
+      # =で分割
+      envSplit  = env.split("=")
+    # 長さが2出ないならエラー
+    if envSplit.len != 2:
+      exception(fmt "Error: config.env is invalid {envs}")
+
+    let
+      # 配列に追加
+      name = envSplit[0]
+      value = envSplit[1]
+    setenv(name, value, 1)
+```
+
 - createNamespaces
 
 ```
