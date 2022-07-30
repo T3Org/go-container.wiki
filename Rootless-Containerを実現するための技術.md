@@ -58,7 +58,7 @@ hoge.scopeの場合、hogeがユニット名になる。
 systemd-run --unit=$CNM --user --scope -p "Delegate=cpu io memory pids" /bin/bash
 ```
 
-app.slice内にhoge.scopeディレクトリが作られていることがわかる。
+hoge.scopeディレクトリ内に設定ファイルが作られていることがわかる。
 
 ```
 export CGOUPDIR=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/$CNM.scope/
