@@ -71,7 +71,7 @@ ls $CGOUPDIR
 書き込み可能なCGroupツリーとして作成されて、そこに所属するbashのプロンプトが現れる。
 
 ```
-systemctl --user status hoge.scope
+systemctl --user status $CNM.scope
 ```
 
 サブツリーを作り、bashを移動する
@@ -95,7 +95,7 @@ echo $$ >$CGOUPDIR/tree1/cgroup.procs
 tree1が生成されていることを確認。
 
 ```
-systemctl --user status hoge.scope
+systemctl --user status $CNM.scope
 ```
 
 サブツリー2を作り、新たなプロセスを生成する。
@@ -113,7 +113,7 @@ bash -c 'echo $$ >$CGOUPDIR/tree2/cgroup.procs; sleep 100000' &
 tree2のプロセスが生成されていることを確認。
 
 ```
-systemctl --user status hoge.scope
+systemctl --user status $CNM.scope
 ```
 
 ### CGroupコントローラーを追加
