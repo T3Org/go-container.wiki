@@ -50,11 +50,13 @@ UIDの場合、1回設定するとread only variableになってしまう。
 export UserID=$$
 ```
 
+hogeは適当な名前。
+
 ```
-export CGROUPDIR=/sys/fs/cgroup/user.slice/user-$UserID.slice/user@$UserID.service/go-container.scope
+export CGROUPDIR=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/hoge.scope
 ```
 
-myshellという名前を付ける。
+hoge.scopeの場合、hogeがユニット名になる。
 
 -u(Run under the specified unit name)--user(Run as user unit), --scope(Run this as scope rather than service), -p(Set service or scope unit property)
 
@@ -62,32 +64,88 @@ myshellという名前を付ける。
 systemd-run --unit=myshell --user --scope -p "Delegate=cpu io memory pids" /bin/bash
 ```
 
+app.slice内にhoge.scopeディレクトリが作られていることがわかる。
+
+```
+ls /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/
+```
+
 書き込み可能なCGroupツリーとして作成されて、そこに所属するbashのプロンプトが現れる。
 
 ```
-systemctl --user status myshell.scope
+systemctl --user status hoge.scope
 ```
 
-CGroupコントローラーを追加しリソース制限を書き加える
+サブツリーを作り、bashを移動する
 
 ```
-echo +pids +memory >$CGROUPDIR/cgroup.subtree_control
+export CGROUPDIR=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope
 ```
 
 ```
-cat $CGROUPDIR/tree2/cgroup.controllers
+mkdir /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree1
 ```
+
+まだ何も書かれていない
+
+```
+cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree1/cgroup.procs
+```
+
+tree1/cgroup.procsに現在のプロセスを書き込む
+
+```
+echo $$ > /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree1/cgroup.procs
+```
+
+tree1が生成されていることを確認。
+
+```
+systemctl --user status go-container.scope
+```
+
+サブツリー2を作り、新たなプロセスを生成する。
+
+```
+mkdir /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree2
+```
+
+100000秒sleepする。
+
+```
+bash -c 'echo $$ >　/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree2/cgroup.procs; sleep 100000' &
+```
+
+tree2のプロセスが生成されていることを確認。
+
+```
+systemctl --user status go-container.scope
+```
+
+CGroupコントローラーを追加
+
+```
+echo +pids +memory > /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/cgroup.subtree_control
+```
+
+追加されていることを確認。
+
+```
+cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree2/cgroup.controllers
+```
+
+リソース制限を書き加える
 
 サブツリー2の最大メモリーを1MBに設定
 
 ```
-echo 1M >$CGROUPDIR/tree2/memory.high
+echo 1M > /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree2/memory.high
 ```
 
-確認。
+1MBなので、1048576になっていることを確認。
 
 ```
-cat $CGROUPDIR/tree2/memory.high
+cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree2/memory.high
 ```
 
 ## ルートレスコンテナーに関する特別な考慮事項
