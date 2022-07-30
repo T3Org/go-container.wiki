@@ -77,40 +77,22 @@ systemctl --user status $CNM.scope
 サブツリーを作り、bashを移動する
 
 ```
-mkdir $CGOUPDIR/tree1
+mkdir $CGOUPDIR/tree
 ```
 
 まだ何も書かれていない
 
 ```
-cat $CGOUPDIR/tree1/cgroup.procs
+cat $CGOUPDIR/tree/cgroup.procs
 ```
 
-tree1/cgroup.procsに現在のプロセスを書き込む
+tree/cgroup.procsに現在のプロセスを書き込む
 
 ```
-echo $$ >$CGOUPDIR/tree1/cgroup.procs
+echo $$ >$CGOUPDIR/tree/cgroup.procs
 ```
 
-tree1が生成されていることを確認。
-
-```
-systemctl --user status $CNM.scope
-```
-
-サブツリー2を作り、新たなプロセスを生成する。
-
-```
-mkdir $CGOUPDIR/tree2
-```
-
-100000秒sleepする。
-
-```
-bash -c 'echo $$ >$CGOUPDIR/tree2/cgroup.procs; sleep 100000' &
-```
-
-tree2のプロセスが生成されていることを確認。
+treeが生成されていることを確認。
 
 ```
 systemctl --user status $CNM.scope
@@ -125,21 +107,21 @@ echo +pids +memory >$CGOUPDIR/cgroup.subtree_control
 追加されていることを確認。
 
 ```
-cat $CGOUPDIR/tree2/cgroup.controllers
+cat $CGOUPDIR/tree/cgroup.controllers
 ```
 
 ### リソース制限を書き加える
 
-サブツリー2の最大メモリーを1MBに設定
+サブツリーの最大メモリーを1MBに設定
 
 ```
-echo 1M >$CGOUPDIR/tree2/memory.high
+echo 1M >$CGOUPDIR/tree/memory.high
 ```
 
 1MBなので、1048576になっていることを確認。
 
 ```
-cat $CGOUPDIR/tree2/memory.high
+cat $CGOUPDIR/tree/memory.high
 ```
 
 ## ルートレスコンテナーに関する特別な考慮事項
