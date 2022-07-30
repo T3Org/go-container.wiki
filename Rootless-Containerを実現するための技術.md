@@ -33,8 +33,62 @@ systemd.unified_cgroup_hierarchy=1
 
 ## cgroup2でrootlessに設定変更する方法
 
-https://github.com/lxc/lxc/issues/3206#issuecomment-562849663
+cgroup v1では、設定した制限を超過するとプロセスがいきなり殺される。
 
+cgroup v2ならプロセスを殺さずに実メモリ占有量を抑えられる。
+
+### 一般ユーザーが書き込み（操作）できるCGroupツリーを作成する
+
+```
+ubuntu@container:~$ systemd-run --user --scope /bin/bash
+Running scope as unit: run-r90e5239cfc6b4bd8b560c0793a307dc7.scope
+```
+
+UIDの場合、1回設定するとread only variableになってしまう。
+
+```
+export UserID=$$
+```
+
+```
+export CGROUPDIR=/sys/fs/cgroup/user.slice/user-$UserID.slice/user@$UserID.service/go-container.scope
+```
+
+myshellという名前を付ける。
+
+-u(Run under the specified unit name)--user(Run as user unit), --scope(Run this as scope rather than service), -p(Set service or scope unit property)
+
+```
+systemd-run --unit=myshell --user --scope -p "Delegate=cpu io memory pids" /bin/bash
+```
+
+書き込み可能なCGroupツリーとして作成されて、そこに所属するbashのプロンプトが現れる。
+
+```
+systemctl --user status myshell.scope
+```
+
+CGroupコントローラーを追加しリソース制限を書き加える
+
+```
+echo +pids +memory >$CGROUPDIR/cgroup.subtree_control
+```
+
+```
+cat $CGROUPDIR/tree2/cgroup.controllers
+```
+
+サブツリー2の最大メモリーを1MBに設定
+
+```
+echo 1M >$CGROUPDIR/tree2/memory.high
+```
+
+確認。
+
+```
+cat $CGROUPDIR/tree2/memory.high
+```
 
 ## ルートレスコンテナーに関する特別な考慮事項
 
