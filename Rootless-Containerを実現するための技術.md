@@ -74,7 +74,7 @@ ls $CGOUPDIR
 systemctl --user status $CNM.scope
 ```
 
-サブツリーを作り、bashを移動する
+### サブツリーを作り、bashを移動する
 
 ```
 mkdir $CGOUPDIR/tree
