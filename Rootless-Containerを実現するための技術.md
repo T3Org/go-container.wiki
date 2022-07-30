@@ -69,19 +69,19 @@ systemctl --user status hoge.scope
 サブツリーを作り、bashを移動する
 
 ```
-mkdir /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree1
+mkdir /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree1
 ```
 
 まだ何も書かれていない
 
 ```
-cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree1/cgroup.procs
+cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree1/cgroup.procs
 ```
 
 tree1/cgroup.procsに現在のプロセスを書き込む
 
 ```
-echo $$ > /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree1/cgroup.procs
+echo $$ > /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree1/cgroup.procs
 ```
 
 tree1が生成されていることを確認。
@@ -93,31 +93,31 @@ systemctl --user status go-container.scope
 サブツリー2を作り、新たなプロセスを生成する。
 
 ```
-mkdir /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree2
+mkdir /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree2
 ```
 
 100000秒sleepする。
 
 ```
-bash -c 'echo $$ >　/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree2/cgroup.procs; sleep 100000' &
+bash -c 'echo $$ >　/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree2/cgroup.procs; sleep 100000' &
 ```
 
 tree2のプロセスが生成されていることを確認。
 
 ```
-systemctl --user status go-container.scope
+systemctl --user status hoge.scope
 ```
 
 ### CGroupコントローラーを追加
 
 ```
-echo +pids +memory > /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/cgroup.subtree_control
+echo +pids +memory > /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/cgroup.subtree_control
 ```
 
 追加されていることを確認。
 
 ```
-cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree2/cgroup.controllers
+cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree2/cgroup.controllers
 ```
 
 ### リソース制限を書き加える
@@ -125,13 +125,13 @@ cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-con
 サブツリー2の最大メモリーを1MBに設定
 
 ```
-echo 1M > /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree2/memory.high
+echo 1M > /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree2/memory.high
 ```
 
 1MBなので、1048576になっていることを確認。
 
 ```
-cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree2/memory.high
+cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree2/memory.high
 ```
 
 ## ルートレスコンテナーに関する特別な考慮事項
