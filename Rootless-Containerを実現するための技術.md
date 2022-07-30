@@ -46,18 +46,26 @@ ubuntu@container:~$ systemd-run --user --scope /bin/bash
 Running scope as unit: run-r90e5239cfc6b4bd8b560c0793a307dc7.scope
 ```
 
+```
+export CNM=hoge
+```
+
 hoge.scopeの場合、hogeがユニット名になる。
 
 -u(Run under the specified unit name)--user(Run as user unit), --scope(Run this as scope rather than service), -p(Set service or scope unit property)
 
 ```
-systemd-run --unit=hoge --user --scope -p "Delegate=cpu io memory pids" /bin/bash
+systemd-run --unit=$CNM --user --scope -p "Delegate=cpu io memory pids" /bin/bash
 ```
 
 app.slice内にhoge.scopeディレクトリが作られていることがわかる。
 
 ```
-ls /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/
+export CGOUPDIR=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/$CNM.scope/
+```
+
+```
+ls $CGOUPDIR
 ```
 
 書き込み可能なCGroupツリーとして作成されて、そこに所属するbashのプロンプトが現れる。
@@ -69,19 +77,19 @@ systemctl --user status hoge.scope
 サブツリーを作り、bashを移動する
 
 ```
-mkdir /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree1
+mkdir $CGOUPDIR/tree1
 ```
 
 まだ何も書かれていない
 
 ```
-cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree1/cgroup.procs
+cat $CGOUPDIR/tree1/cgroup.procs
 ```
 
 tree1/cgroup.procsに現在のプロセスを書き込む
 
 ```
-echo $$ > /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree1/cgroup.procs
+echo $$ >$CGOUPDIR/tree1/cgroup.procs
 ```
 
 tree1が生成されていることを確認。
@@ -93,13 +101,13 @@ systemctl --user status hoge.scope
 サブツリー2を作り、新たなプロセスを生成する。
 
 ```
-mkdir /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree2
+mkdir $CGOUPDIR/tree2
 ```
 
 100000秒sleepする。
 
 ```
-bash -c 'echo $$ >/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree2/cgroup.procs; sleep 100000' &
+bash -c 'echo $$ >$CGOUPDIR/tree2/cgroup.procs; sleep 100000' &
 ```
 
 tree2のプロセスが生成されていることを確認。
@@ -111,13 +119,13 @@ systemctl --user status hoge.scope
 ### CGroupコントローラーを追加
 
 ```
-echo +pids +memory > /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/cgroup.subtree_control
+echo +pids +memory >$CGOUPDIR/cgroup.subtree_control
 ```
 
 追加されていることを確認。
 
 ```
-cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree2/cgroup.controllers
+cat $CGOUPDIR/tree2/cgroup.controllers
 ```
 
 ### リソース制限を書き加える
@@ -125,13 +133,13 @@ cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.s
 サブツリー2の最大メモリーを1MBに設定
 
 ```
-echo 1M > /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree2/memory.high
+echo 1M >$CGOUPDIR/tree2/memory.high
 ```
 
 1MBなので、1048576になっていることを確認。
 
 ```
-cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree2/memory.high
+cat $CGOUPDIR/tree2/memory.high
 ```
 
 ## ルートレスコンテナーに関する特別な考慮事項
