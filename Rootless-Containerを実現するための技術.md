@@ -39,21 +39,11 @@ cgroup v2ならプロセスを殺さずに実メモリ占有量を抑えられ�
 
 ### 一般ユーザーが書き込み（操作）できるCGroupツリーを作成する
 
+systemdがユーザ権限で動作することを確認。
+
 ```
 ubuntu@container:~$ systemd-run --user --scope /bin/bash
 Running scope as unit: run-r90e5239cfc6b4bd8b560c0793a307dc7.scope
-```
-
-UIDの場合、1回設定するとread only variableになってしまう。
-
-```
-export UserID=$$
-```
-
-hogeは適当な名前。
-
-```
-export CGROUPDIR=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/hoge.scope
 ```
 
 hoge.scopeの場合、hogeがユニット名になる。
@@ -61,7 +51,7 @@ hoge.scopeの場合、hogeがユニット名になる。
 -u(Run under the specified unit name)--user(Run as user unit), --scope(Run this as scope rather than service), -p(Set service or scope unit property)
 
 ```
-systemd-run --unit=myshell --user --scope -p "Delegate=cpu io memory pids" /bin/bash
+systemd-run --unit=hoge --user --scope -p "Delegate=cpu io memory pids" /bin/bash
 ```
 
 app.slice内にhoge.scopeディレクトリが作られていることがわかる。
@@ -77,10 +67,6 @@ systemctl --user status hoge.scope
 ```
 
 サブツリーを作り、bashを移動する
-
-```
-export CGROUPDIR=/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope
-```
 
 ```
 mkdir /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree1
@@ -122,7 +108,7 @@ tree2のプロセスが生成されていることを確認。
 systemctl --user status go-container.scope
 ```
 
-CGroupコントローラーを追加
+### CGroupコントローラーを追加
 
 ```
 echo +pids +memory > /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/cgroup.subtree_control
@@ -134,7 +120,7 @@ echo +pids +memory > /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service
 cat /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/go-container.scope/tree2/cgroup.controllers
 ```
 
-リソース制限を書き加える
+### リソース制限を書き加える
 
 サブツリー2の最大メモリーを1MBに設定
 
