@@ -87,7 +87,7 @@ echo $$ > /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/
 tree1が生成されていることを確認。
 
 ```
-systemctl --user status go-container.scope
+systemctl --user status hoge.scope
 ```
 
 サブツリー2を作り、新たなプロセスを生成する。
