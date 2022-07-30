@@ -99,7 +99,7 @@ mkdir /sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge
 100000秒sleepする。
 
 ```
-bash -c 'echo $$ >　/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree2/cgroup.procs; sleep 100000' &
+bash -c 'echo $$ >/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/hoge.scope/tree2/cgroup.procs; sleep 100000' &
 ```
 
 tree2のプロセスが生成されていることを確認。
