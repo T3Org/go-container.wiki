@@ -14,7 +14,7 @@
 
 ociVersion(文字列、必須)
 
-```
+```json
 "ociVersion": "0.1.0"
 ```
 
