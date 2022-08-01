@@ -4,7 +4,21 @@ OCI(Open Container Initiative)とは、「コンテナ」のフォーマット�
 
 # ランタイムの仕様
 
-## コンテナの状態
+## フック(関数)の定義
+
+_**createRuntimeとcreateContainerの違いがわからん。名前空間のランタイムとコンテナってなんだ？**_
+
+|名前|名前空間|いつ|
+|:----|:----|:----|
+|createRuntime|ランタイム|作成操作中、ランタイム環境が作成された後で、pivot_rootの前。|
+|createContainer|コンテナ|作成操作中、ランタイム環境が作成された後で、pivot_rootの前。|
+|startContainer|コンテナ|開始操作が呼び出された後で、ユーザー指定のプログラムが実行される前。|
+|poststart|ランタイム|ユーザー指定の処理が実行された後で、開始操作の前。|
+|poststop|ランタイム|コンテナーが削除された後で、削除操作の前。|
+
+## サポートするべき操作
+
+### コンテナの状態
 
 コンテナの状態確認は、この形式でないといけない。
 
@@ -33,20 +47,37 @@ OCI(Open Container Initiative)とは、「コンテナ」のフォーマット�
 }
 ```
 
-## フック(関数)の定義
+### create
 
-_**createRuntimeとcreateContainerの違いがわからん。名前空間のランタイムとコンテナってなんだ？**_
+コンテナの作成。このコマンドは、いちいち打ってられないので、「こんなコマンドが来ても対応できるようにする」ぐらいの認識。
 
-|名前|名前空間|いつ|
-|:----|:----|:----|
-|createRuntime|ランタイム|作成操作中、ランタイム環境が作成された後で、pivot_rootの前。|
-|createContainer|コンテナ|作成操作中、ランタイム環境が作成された後で、pivot_rootの前。|
-|startContainer|コンテナ|開始操作が呼び出された後で、ユーザー指定のプログラムが実行される前。|
-|poststart|ランタイム|ユーザー指定の処理が実行された後で、開始操作の前。|
-|poststop|ランタイム|コンテナーが削除された後で、削除操作の前。|
+```
+create <container-id> <path-to-bundle>
+```
 
+### start
 
-コンテナが作成され、削除されるまでの流れのことを「ライフサイクル」と言う。
+コンテナの開始。
+
+```
+start <container-id>
+```
+
+### kill
+
+<signal>は、Dockerの場合、デフォルトがSIGKILL。そのままシグナルを殺す。
+
+```
+kill <container-id> <signal>
+```
+
+### delete
+
+コンテナの削除
+
+```
+delete <container-id>
+```
 
 # config.jsonとは
 
