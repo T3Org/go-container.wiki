@@ -90,12 +90,13 @@ $ sudo umount -R $LAYER2/merged
 $ rm -rf $LAYER2/{work,merged}
 ```
 >※UID、GIDのマッピング
->ユーザ名前空間を作成すると、名前空間内と名前空間外で二重にIDを持つことになります。名前空間を作成した後にこの二重のIDの間をひもづけるためのマッピングを作成します。
+>ユーザ名前空間を作成すると，名前空間内と名前空間外で二重にIDを持つことになります.名前空間を作成した後にこの二重のIDの間をひもづけるためのマッピングを作成します.
+
 <br><br>
 
 OverlayFSを利用しても，コンテナごとにルートファイルシステムを用意する必要はありますが，ベースとなるコンテナイメージさえあればコンテナ内に含まれるファイルを“全て”用意コピーする必要はないため，ディスクスペースに無駄がなく起動時間も改善されます．
 
-```shell 
+```shell
 $ CONTAINER=$(mktemp -d)
 $ mkdir $CONTAINER/{diff,work,merged}
 $ ROOTFS=$CONTAINER/merged
@@ -105,6 +106,15 @@ $ sudo mount -t overlay \
    $ROOTFS
 $ sudo mount --bind /etc/resolv.conf $ROOTFS/etc/resolv.conf
 $ ARGS="http://httpbin.org/uuid"
+
+# --mount-procは/procディレクトリをマウントする設定でこれを指定しないと親のpid名前空間の情報を出力してしまう．
+# /procディレクトリは、システムの状態などが保管されている特殊なディレクトリで、これらはメモリ上に保存される仮想ファイルと呼ばれるものです．
+# --forkは指定されたプログラムを直接実行するのではなく、unshareの子プロセスとしてフォークします。(呼び出し元プロセスを複製して新しいプロセスを生成する)
+# -uipr　-u, -i, -p, -r
+# -u UTS名前空間を指定してunshare実行（ドメイン名を隔離する仕組みを提供している）
+# -i system v ipc名前空間を指定してunshare実行
+# -p pid名前空間を指定してunshare実行 PID Namespace によって，PID のリソースをシステムから隔離して扱うことができる．
+# -r カレントユーザーをrootにマッピングする
 $ unshare \
    -uipr \
    --mount-proc \
