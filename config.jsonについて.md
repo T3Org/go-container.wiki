@@ -4,5 +4,25 @@
 
 ## config.jsonの仕様について
 
+実装できそうで必要そうなものを書いていく。
+
 参考URL：https://github.com/opencontainers/runtime-spec/blob/main/config.md
 
+### 仕様バージョン
+
+これだけ必須。
+
+ociVersion(文字列、必須)
+
+```
+"ociVersion": "0.1.0"
+```
+
+### root
+
+```json
+"root": {
+    "path": "rootfs",
+    "readonly": true
+}
+```
