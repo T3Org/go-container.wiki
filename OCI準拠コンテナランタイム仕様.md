@@ -4,7 +4,31 @@ OCI(Open Container Initiative)とは、「コンテナ」のフォーマット�
 
 # ランタイムの仕様
 
+## コンテナの状態
 
+| タグ        | 型                 | 説明                                                                               | 
+| ----------- | ------------------ | ---------------------------------------------------------------------------------- | 
+| ociVersion  | 文字列、必須       | ランタイム仕様のバージョン。                                                       | 
+| id          | 文字列、必須       | ホスト全体で一意でなくても良いが、被らないようにする値。                           | 
+| status      | 文字列、必須       | コンテナの実行時の状態。creating、created、running、stoppedの4つの状態が存在する。 | 
+| pid         | int、必須          | createかrunningの時に必要となる。                                                  | 
+| bundle      | 文字列、必須       | バンドルディレクトリへの絶対パス                                                   | 
+| annotations | マップ、オプション | 注釈のリスト                                                                       | 
+
+status(文字列、必須) は、コンテナーの実行時の状態。
+
+```
+{
+    "ociVersion": "0.2.0",
+    "id": "oci-container1",
+    "status": "running",
+    "pid": 4422,
+    "bundle": "/containers/redis",
+    "annotations": {
+        "myKey": "myValue"
+    }
+}
+```
 
 # config.jsonとは
 
@@ -33,3 +57,9 @@ path(文字列、必須)：コンテナーのルート ファイルシステム�
     "path": "rootfs"
 }
 ```
+
+## 実際に試してみた記事
+
+簡単な bundle のサンプルを作り、コンテナランタイム runc を用いて動作を見てみた。
+
+https://zenn.dev/nokute/articles/0a2cfe8ebcd6c7636a0d
