@@ -10,8 +10,6 @@
 
 ### 仕様バージョン
 
-これだけ必須。
-
 ociVersion(文字列、必須)
 
 ```json
@@ -20,9 +18,10 @@ ociVersion(文字列、必須)
 
 ### root
 
+path(文字列、必須)：コンテナーのルート ファイルシステムへのパスを指定。
+
 ```json
 "root": {
-    "path": "rootfs",
-    "readonly": true
+    "path": "rootfs"
 }
 ```
