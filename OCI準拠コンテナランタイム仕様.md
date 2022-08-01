@@ -1,6 +1,14 @@
+# OCIとは
+
+OCI(Open Container Initiative)とは、「コンテナ」のフォーマットの業界標準策定を目的として設立された組織。
+
+# ランタイムの仕様
+
+
+
 # config.jsonとは
 
-「コンテナ」のフォーマットの業界標準策定を目的として設立されたOCI(Open Container Initiative)が決めた低レベルなコンテナの設定を保存するjsonファイルのこと。
+OCIが決めた低レベルなコンテナの設定を保存するjsonファイルのこと。
 
 ## config.jsonの仕様について
 
