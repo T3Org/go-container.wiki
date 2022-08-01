@@ -33,22 +33,6 @@ OCI(Open Container Initiative)とは、「コンテナ」のフォーマット�
 }
 ```
 
-## コンテナのライフサイクル
-
-1. バンドルの場所の参照と一意のIDの呼び出しでコンテナを作成する。
-
-ない場合は、エラーを吐き出す。
-
-```
-create <container-id> <path-to-bundle>
-```
-
-2. createRuntime
-
-3. createContainer
-
-4. startContainer
-
 _**createRuntimeとcreateContainerの違いがわからん。名前空間のランタイムとコンテナってなんだ？**_
 
 |名前|名前空間|いつ|
