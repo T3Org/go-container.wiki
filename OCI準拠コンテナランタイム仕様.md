@@ -17,6 +17,8 @@ OCI(Open Container Initiative)とは、「コンテナ」のフォーマット�
 
 status(文字列、必須) は、コンテナーの実行時の状態。
 
+サンプル：
+
 ```
 {
     "ociVersion": "0.2.0",
