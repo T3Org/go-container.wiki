@@ -5,6 +5,7 @@ COWとは、ベースとなるファイルシステムを読み取り専用と�
 
 overlay file systemはこのCOWファイルシステム(unioning filesystem)です．<br>
 <a>https://ja.wikipedia.org/wiki/UnionFS</a>
+<a>https://sites.google.com/site/kandamotohiro/linux/overlayfs-txt</a>
 <br>
 Overlay File systemは２つのディレクトリを重ね合わせてひとつのディレクトリとして見せるファイルシステムで，以下のディレクトリで構成される．<br>
 <br>
