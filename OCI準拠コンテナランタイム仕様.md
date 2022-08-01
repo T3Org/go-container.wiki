@@ -33,6 +33,8 @@ OCI(Open Container Initiative)とは、「コンテナ」のフォーマット�
 }
 ```
 
+## フック(関数)の定義
+
 _**createRuntimeとcreateContainerの違いがわからん。名前空間のランタイムとコンテナってなんだ？**_
 
 |名前|名前空間|いつ|
