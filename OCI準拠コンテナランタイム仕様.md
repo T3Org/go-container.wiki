@@ -65,7 +65,7 @@ start <container-id>
 
 ### kill
 
-<signal>は、Dockerの場合、デフォルトがSIGKILL。そのままシグナルを殺す。
+`<signal>`は、Dockerの場合、デフォルトがSIGKILL。そのままシグナルを殺す。
 
 ```
 kill <container-id> <signal>
