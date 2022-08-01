@@ -4,8 +4,8 @@ COWとは、ベースとなるファイルシステムを読み取り専用と�
 <br>
 
 overlay file systemはこのCOWファイルシステム(unioning filesystem)です．<br>
-※union file systemについて<a>https://ja.wikipedia.org/wiki/UnionFS</a>　<br>
-overlay file systemにつてlinuxのカーネル文書の和訳<a>https://sites.google.com/site/kandamotohiro/linux/overlayfs-txt</a>
+> ※union file systemについて<a>https://ja.wikipedia.org/wiki/UnionFS</a>　<br>
+> ※overlay file systemにつてlinuxのカーネル文書の和訳<a>https://sites.google.com/site/kandamotohiro/linux/overlayfs-txt</a>
 <br>
 Overlay File systemは２つのディレクトリを重ね合わせてひとつのディレクトリとして見せるファイルシステムで，以下のディレクトリで構成される．<br>
 <br>
@@ -50,10 +50,20 @@ ENTRYPOINT ["curl"]
 LAYER1 を先ほどのOverFileSystemのlowerdirとしてマウントし，curlをインストールします．このレイヤにはcurlのインストールで作成された差分ファイル(追加データ)のみが保存されます．<br>
 
 ```shell
+# mktempコマンドは、ファイル名に「XXXXXX」のように大文字の「X」を6つ連続して指定すると、その部分にランダムな文字や数字を充ててファイルを作成する
+# -dでディレクトリになり，パーミッションは700になる．
+# HOGE=$(コマンド)でコマンドを設定，$HOGEで実行．
 $ LAYER1=$(mktemp -d)
+
 $ mkdir $LAYER1/diff
+
+#　ローカルにalpineが無ければPullしてくれる．
 $ CID=$(sudo docker container create alpine:latest)
+
+# tar -xアーカイブからファイルを抽出する
+# tar -C ディレクトリでカレントディレクトリを指定したディレクトリに変更してから実行する．
 $ sudo docker export $CID | tar -x -C $LAYER1/diff
+
 $ sudo docker rm $CID
 ```
 <br>
@@ -63,16 +73,24 @@ $ sudo docker rm $CID
 ```shell
 $ LAYER2=$(mktemp -d)
 $ mkdir $LAYER2/{diff,work,merged}
+
+# mount -tでマウントするファイルシステムの種類を指定する．
+# mount -oでオプションを指定する,で区切る
 $ sudo mount \
    -t overlay \
    -o lowerdir=$LAYER1/diff,upperdir=$LAYER2/diff,workdir=$LAYER2/work \
    overlay \
    $LAYER2/merged
+
+# --bind サブツリーを別の場所に再マウントする.つまり任意のディレクトリを別のディレクトリ下にマウントできる.
 $ sudo mount --bind /etc/resolv.conf $LAYER2/merged/etc/resolv.conf
+# -r 現在の実効 (effective) ユーザー ID とグループ ID を，新しく作られた名前空間のスーパーユーザーの UID と GID にマッピングした後で，プログラムを実行する．
 $ unshare -r chroot $LAYER2/merged apk add --no-cache curl
 $ sudo umount -R $LAYER2/merged
 $ rm -rf $LAYER2/{work,merged}
 ```
+>※UID、GIDのマッピング
+>ユーザ名前空間を作成すると、名前空間内と名前空間外で二重にIDを持つことになります。名前空間を作成した後にこの二重のIDの間をひもづけるためのマッピングを作成します。
 <br><br>
 
 OverlayFSを利用しても，コンテナごとにルートファイルシステムを用意する必要はありますが，ベースとなるコンテナイメージさえあればコンテナ内に含まれるファイルを“全て”用意コピーする必要はないため，ディスクスペースに無駄がなく起動時間も改善されます．
